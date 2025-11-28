@@ -1,0 +1,438 @@
+/* ====================
+   BASE STYLES
+   ==================== */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f9;
+    color: #333;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+.container {
+    display: flex;
+    flex-grow: 1;
+}
+h1, h2 {
+    color: #d32f2f; /* Emergency Red */
+}
+
+/* ====================
+   SIDEBAR/FORM STYLES
+   ==================== */
+.sidebar {
+    width: 350px;
+    background-color: #ffffff;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    overflow-y: auto;
+}
+.metric-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+.metric-card {
+    background-color: #f0f0f5;
+    padding: 10px;
+    border-radius: 6px;
+    text-align: center;
+    border-bottom: 3px solid #d32f2f;
+}
+.metric-card.critical {
+    border-bottom-color: #ff0000;
+    background-color: #ffeaea;
+}
+.metric-value {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #d32f2f;
+}
+.metric-label {
+    font-size: 0.8em;
+    color: #666;
+    margin-top: 2px;
+}
+
+.clue-form, .rescuer-control {
+    background-color: #f9f9f9;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 1px solid #eee;
+}
+
+/* Input/Button Styling */
+.form-group input[type="number"],
+.clue-form textarea,
+.rescuer-control input[type="number"] {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+.clue-form button {
+    background-color: #d32f2f;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    width: 100%;
+}
+.clue-form button:hover {
+    background-color: #b71c1c;
+}
+
+/* Rescuer Button Styling */
+.rescuer-control button {
+    background-color: #007bff; 
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    width: 100%;
+}
+.rescuer-control button:hover {
+    background-color: #0056b3;
+}
+
+/* ====================
+   INCIDENT/RESCUER LIST STYLES
+   ==================== */
+.incident-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+}
+.incident-item {
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    border-left: 5px solid;
+    background-color: #fcfcfc;
+}
+.incident-item:hover {
+    background-color: #f0f0f0;
+}
+/* Severity/Priority Colors */
+.priority-high { border-left-color: #ff0000; }
+.priority-medium { border-left-color: #ff9800; }
+.priority-low { border-left-color: #4caf50; }
+
+/* ====================
+   MAIN CONTENT & MAP STYLES
+   ==================== */
+.main-content {
+    flex-grow: 1;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+#map {
+    flex-grow: 1;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    min-height: 400px;
+}
+
+/* ====================
+   MODAL & DISTANCE STYLES
+   ==================== */
+.modal {
+    display: none; 
+    position: fixed;
+    z-index: 1000; 
+    left: 0;
+    top: 0;
+    width: 100%; 
+    height: 100%;
+    overflow: auto; 
+    background-color: rgba(0,0,0,0.4); 
+}
+.modal-content {
+    background-color: #fefefe;
+    margin: 10% auto; 
+    padding: 20px;
+    border-radius: 8px;
+    width: 80%; 
+    max-width: 700px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+.close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+.close-button:hover,
+.close-button:focus {
+    color: #000;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* Rescuer Distance List */
+.rescuer-distance-list, .incident-distance-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 10px;
+}
+/* 🚨 Incident List for Rescuer Modal */
+.incident-distance-list li {
+    padding: 10px;
+    margin-bottom: 5px;
+    border: 1px solid #ddd;
+    border-left: 5px solid;
+    border-radius: 4px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    align-items: center;
+}
+.incident-distance-list .score-label {
+    font-size: 0.9em;
+    color: #666;
+}
+.incident-distance-list .distance-metric {
+    font-weight: bold;
+    color: #007bff;
+    text-align: right;
+}
+.incident-distance-list .severity-metric {
+    font-weight: bold;
+}
+.incident-distance-list .assign-btn {
+    background-color: #d32f2f;
+    color: white;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-left: 10px;
+}
+.incident-distance-list .assign-btn:hover {
+    background-color: #b71c1c;
+}
+.incident-distance-list .assign-btn.assigned {
+    background-color: #666;
+    cursor: not-allowed;
+}
+
+/* Incident Modal Rescuer List (for Incidents) */
+.rescuer-distance-list li {
+     padding: 8px;
+    border-bottom: 1px dashed #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.rescuer-distance-list li:last-child {
+    border-bottom: none;
+}
+.rescuer-distance-list .distance {
+    font-weight: bold;
+    color: #007bff;
+}
+/* 🚨 Highlight for already dispatched rescuer */
+.rescuer-distance-list .distance.dispatched-highlight {
+    font-weight: bold;
+    color: #ff0000; 
+}
+
+/* Incident Assignment Button */
+.rescuer-solve-button {
+    background-color: #d32f2f;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 15px;
+    width: 100%;
+    transition: background-color 0.3s;
+}
+.rescuer-solve-button:hover {
+    background-color: #b71c1c;
+}
+
+/* Queue Status Panel */
+.queue-status {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    border: 1px solid #eee;
+}
+.queue-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 10px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+.queue-list li {
+    padding: 8px;
+    margin-bottom: 5px;
+    border-radius: 4px;
+    background-color: #f0f0f5;
+    border-left: 3px solid #d32f2f;
+}
+.queue-list li.priority-high {
+    border-left-color: #ff0000;
+    background-color: #ffeaea;
+}
+.queue-list li.priority-medium {
+    border-left-color: #ff9800;
+    background-color: #fff8e1;
+}
+.queue-list li.priority-low {
+    border-left-color: #4caf50;
+    background-color: #e8f5e8;
+}
+
+/* Animation for queue updates */
+@keyframes highlight {
+    0% { background-color: #ffffcc; }
+    100% { background-color: inherit; }
+}
+.highlight {
+    animation: highlight 1s ease;
+}
+
+/* Queue position indicator */
+.queue-position {
+    display: inline-block;
+    background-color: #d32f2f;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    text-align: center;
+    line-height: 20px;
+    font-size: 0.8em;
+    margin-right: 8px;
+}
+
+/* Assigned rescuers counter */
+.assigned-rescuers {
+    display: inline-block;
+    background-color: #007bff;
+    color: white;
+    border-radius: 12px;
+    padding: 2px 8px;
+    font-size: 0.8em;
+    margin-left: 8px;
+}
+
+/* Rescuer list in incident modal */
+.assigned-rescuer-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 10px;
+}
+.assigned-rescuer-list li {
+    padding: 8px;
+    margin-bottom: 5px;
+    border-radius: 4px;
+    background-color: #f0f8ff;
+    border-left: 3px solid #007bff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.unassign-btn {
+    background-color: #ff9800;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 0.8em;
+}
+.unassign-btn:hover {
+    background-color: #f57c00;
+}
+
+/* Animation lines styles */
+.animated-line {
+    stroke: #d32f2f;
+    stroke-width: 3;
+    stroke-dasharray: 10;
+    animation: dash 1s linear infinite;
+}
+
+@keyframes dash {
+    to {
+        stroke-dashoffset: -20;
+    }
+}
+
+.direction-arrow {
+    fill: #d32f2f;
+}
+
+/* Pulse animation for dispatched rescuers */
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.pulse-animation {
+    animation: pulse 2s infinite;
+}
+
+/* Radius overlay styles */
+.radius-overlay-high {
+    fillColor: 'rgba(255, 0, 0, 0.2)';
+    color: 'rgba(255, 0, 0, 0.5)';
+    weight: 2;
+}
+
+.radius-overlay-medium {
+    fillColor: 'rgba(255, 152, 0, 0.2)';
+    color: 'rgba(255, 152, 0, 0.5)';
+    weight: 2;
+}
+
+.radius-overlay-low {
+    fillColor: 'rgba(76, 175, 80, 0.2)';
+    color: 'rgba(76, 175, 80, 0.5)';
+    weight: 2;
+}
+
+/* Footer Styles */
+footer {
+    background-color: #333;
+    color: white;
+    text-align: center;
+    padding: 10px;
+    margin-top: auto;
+}
+
+footer p {
+    margin: 0;
+    font-size: 0.9em;
+}
+
+/* Notification animation */
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideOut {
+    from { transform: translateX(0); opacity: 1; }
+    to { transform: translateX(100%); opacity: 0; }
+}

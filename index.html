@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PH Emergency Dispatch Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin=""/>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h1>Emergency Dashboard 🇵🇭</h1>
+            
+            <div class="metric-grid">
+                <div class="metric-card">
+                    <div class="metric-value" id="total-incidents">0</div>
+                    <div class="metric-label">Total Active Incidents</div>
+                </div>
+                <div class="metric-card critical">
+                    <div class="metric-value" id="critical-priority">0</div>
+                    <div class="metric-label">Critical Priority (High)</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="total-reports">0</div>
+                    <div class="metric-label">Total Clue Reports</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="avg-confidence">0.0</div>
+                    <div class="metric-label">Avg Reports Per Incident</div>
+                </div>
+            </div>
+            
+            <div class="clue-form">
+                <h2>Report New Incident</h2>
+                <p style="font-size: 0.8em; color: #666;">*Click on the map to set coordinates*</p>
+                <div class="form-group">
+                    <input type="number" id="lat-input" placeholder="Latitude" step="0.000001" required>
+                    <input type="number" id="lng-input" placeholder="Longitude" step="0.000001" required>
+                </div>
+                <textarea id="description-input" placeholder="Brief description of the emergency" rows="3" required></textarea>
+                <button onclick="submitClue()">Submit Incident Report</button>
+            </div>
+
+            <div class="rescuer-control">
+                <h2>Deploy Rescuer Team</h2>
+                <div class="form-group">
+                    <input type="number" id="rescuer-lat-input" placeholder="Latitude (Click Map)" step="0.000001" required>
+                    <input type="number" id="rescuer-lng-input" placeholder="Longitude (Click Map)" step="0.000001" required>
+                </div>
+                <button onclick="deployRescuerManually()">Deploy Rescuer at Selected Location</button>
+                <p style="font-size: 0.8em; margin-top: 5px; color: #666;">Total Active Rescuers: <span id="rescuer-count">0</span></p>
+            </div>
+
+            <h2>Active Incidents</h2>
+            <ul id="incident-list" class="incident-list">
+            </ul>
+            
+            <div class="queue-status">
+                <h2>Dispatch Priority Queue</h2>
+                <p style="font-size: 0.8em; color: #666;">Incidents sorted by priority (High > Medium > Low)</p>
+                <ul id="dispatch-queue" class="queue-list">
+                </ul>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <div id="incident-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('incident')">&times;</span>
+            <h2>Incident Details: <span id="modal-id"></span></h2>
+            <p><strong>Created:</strong> <span id="modal-created"></span></p>
+            <p><strong>Location:</strong> <span id="modal-latlng"></span></p>
+            
+            <p>
+                <strong>Effective Severity:</strong> 
+                <span id="modal-severity-effective"></span>
+                <span id="manual-override-indicator" class="manual-alert" style="display:none;">MANUAL OVERRIDE ACTIVE</span>
+            </p>
+            <p><strong>Confidence Score:</strong> <span id="modal-confidence"></span> (Automated: <span id="modal-severity-calculated-auto"></span>)</p>
+            <p><strong>Queue Position:</strong> <span id="modal-queue-position"></span></p>
+
+            <div class="severity-control">
+                <label for="manual-severity">Adjust Severity:</label>
+                <select id="manual-severity">
+                    <option value="High">High Priority (Critical)</option>
+                    <option value="Medium">Medium Priority</option>
+                    <option value="Low">Low Priority</option>
+                </select>
+                <button onclick="updateSeverity()">Apply</button>
+            </div>
+            
+            <h3>Assigned Rescuers (<span id="assigned-rescuer-count">0</span>)</h3>
+            <ul id="assigned-rescuer-list" class="assigned-rescuer-list">
+            </ul>
+            
+            <h3>Available Rescuers (<span id="rescuer-distance-count">0</span> Active)</h3>
+            <ul id="rescuer-distance-list" class="rescuer-distance-list">
+            </ul>
+            
+            <h3>Clue Log</h3>
+            <ul id="modal-clues">
+            </ul>
+            
+            <button onclick="resolveIncident()" style="background-color: #388e3c; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; margin-top: 15px;">
+                Mark as Resolved
+            </button>
+        </div>
+    </div>
+
+    <div id="rescuer-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('rescuer')">&times;</span>
+            <h2>Rescuer Team Details: <span id="rescuer-modal-id"></span></h2>
+            <p><strong>Current Status:</strong> <span id="rescuer-modal-status" style="font-weight: bold;">Available</span></p>
+            <p><strong>Location:</strong> <span id="rescuer-modal-latlng"></span></p>
+
+            <h3>Incident Assignment Targets (<span id="incident-distance-count">0</span> Found)</h3>
+            <p class="score-label">Ranking prioritizes High Severity over Distance.</p>
+            <ul id="incident-distance-list" class="incident-distance-list">
+                </ul>
+            
+            <button id="rescuer-free-button" class="rescuer-solve-button" style="background-color: #388e3c; display:none;" onclick="freeRescuer()">
+                Rescuer Completed Mission (Free Team)
+            </button>
+        </div>
+    </div>
+
+    <footer>
+        <p>Rey Kristian Aure 2025</p>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
+    <script src="script.js"></script>
+</body>
+</html>
